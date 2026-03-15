@@ -1,0 +1,75 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: formbuilder-postgres
+  namespace: formbuilder
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: formbuilder-postgres
+  template:
+    metadata:
+      labels:
+        app: formbuilder-postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          env:
+            - name: POSTGRES_DB
+              value: formbuilder
+            - name: POSTGRES_USER
+              value: formbuilder
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: formbuilder-secrets
+                  key: postgres-password
+          ports:
+            - containerPort: 5432
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: formbuilder-postgres
+  namespace: formbuilder
+spec:
+  selector:
+    app: formbuilder-postgres
+  ports:
+    - port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: formbuilder-mongo
+  namespace: formbuilder
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: formbuilder-mongo
+  template:
+    metadata:
+      labels:
+        app: formbuilder-mongo
+    spec:
+      containers:
+        - name: mongo
+          image: mongo:7
+          ports:
+            - containerPort: 27017
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: formbuilder-mongo
+  namespace: formbuilder
+spec:
+  selector:
+    app: formbuilder-mongo
+  ports:
+    - port: 27017
+      targetPort: 27017

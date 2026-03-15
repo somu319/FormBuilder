@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: formbuilder-web
+  namespace: formbuilder
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: formbuilder-web
+  template:
+    metadata:
+      labels:
+        app: formbuilder-web
+    spec:
+      containers:
+        - name: web
+          image: formbuilder-web:latest
+          ports:
+            - containerPort: 3000
+          env:
+            - name: NEXT_PUBLIC_API_URL
+              value: http://formbuilder-api:3001/api
+            - name: NEXT_PUBLIC_SOCKET_URL
+              value: http://formbuilder-api:3001
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: formbuilder-web
+  namespace: formbuilder
+spec:
+  selector:
+    app: formbuilder-web
+  ports:
+    - port: 3000
+      targetPort: 3000
+  type: ClusterIP

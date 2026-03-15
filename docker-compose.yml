@@ -1,0 +1,57 @@
+version: '3.9'
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-formbuilder}
+      POSTGRES_USER: ${POSTGRES_USER:-formbuilder}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-formbuilder}
+    ports:
+      - '${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  mongo:
+    image: mongo:7
+    ports:
+      - '${MONGO_PORT:-27017}:27017'
+    volumes:
+      - mongo_data:/data/db
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment:
+      API_PORT: ${API_PORT:-3001}
+      JWT_SECRET: ${JWT_SECRET:-change-me}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1d}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-formbuilder}
+      POSTGRES_USER: ${POSTGRES_USER:-formbuilder}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-formbuilder}
+      MONGO_URI: mongodb://mongo:27017/${MONGO_DB:-formbuilder}
+      MONGO_DB: ${MONGO_DB:-formbuilder}
+    ports:
+      - '${API_PORT:-3001}:3001'
+    depends_on:
+      - postgres
+      - mongo
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:3001/api}
+      NEXT_PUBLIC_SOCKET_URL: ${NEXT_PUBLIC_SOCKET_URL:-http://localhost:3001}
+      WEB_PORT: ${WEB_PORT:-3000}
+    ports:
+      - '${WEB_PORT:-3000}:3000'
+    depends_on:
+      - api
+
+volumes:
+  postgres_data:
+  mongo_data:

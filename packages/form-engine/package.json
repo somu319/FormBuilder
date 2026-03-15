@@ -1,0 +1,13 @@
+{
+  "name": "@formbuilder/form-engine",
+  "version": "0.1.0",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "build": "echo form-engine: nothing to build",
+    "test": "jest --config ../../apps/api/jest.config.ts --rootDir . --testRegex index\\.test\\.ts$"
+  },
+  "dependencies": {
+    "@formbuilder/shared-types": "0.1.0"
+  }
+}
